@@ -1,0 +1,238 @@
+/* ephrat.ai v4: the work showcase (Showcase Builder). Everything is prefixed w4-.
+   Reads the lead's tokens from :root (--bg, --surface, --ink, --muted, --accent, --line,
+   --font-display, --font-body, --gutter, --max, --head-h, --ease) with fallbacks.
+   Rule: no recording is ever shown wider than its real pixel width (desktop clips 1280,
+   phone clips 600 at 2x, so 300 CSS px). */
+
+.w4 {
+  --w4-bg: var(--bg, #0f0e0c);
+  --w4-ink: var(--ink, #f3efe6);
+  --w4-muted: var(--muted, #a39d90);
+  --w4-accent: var(--accent, #ff5a1f);
+  --w4-line: var(--line, rgba(243, 239, 230, .14));
+  --w4-surface: var(--surface, #1a1815);
+  --w4-gut: var(--gutter, clamp(16px, 4vw, 48px));
+  --w4-head: var(--head-h, 64px);
+  --w4-ease: var(--ease, cubic-bezier(.2, .7, .2, 1));
+  position: relative;
+  background: var(--w4-bg);
+  color: var(--w4-ink);
+  font-family: var(--font-body, system-ui, sans-serif);
+  padding-top: clamp(72px, 10vw, 140px);
+}
+.w4 *, .w4 *::before, .w4 *::after { box-sizing: border-box; }
+.w4 h2, .w4 h3, .w4 p, .w4 ol, .w4 figure { margin: 0; }
+.w4 ol { padding: 0; list-style: none; }
+
+.w4-head { max-width: var(--max, 1240px); margin: 0 auto; padding: 0 var(--w4-gut); }
+.w4-eyebrow, .w4-tag {
+  font: 600 13px/1.35 var(--font-body, system-ui, sans-serif);
+  letter-spacing: .14em; text-transform: uppercase; color: var(--w4-accent);
+}
+.w4-eyebrow { margin-bottom: 18px; }
+.w4-title {
+  font: 800 clamp(34px, 5.4vw, 72px)/1.02 var(--font-display, system-ui, sans-serif);
+  letter-spacing: -.03em; max-width: 14em; overflow-wrap: break-word;
+}
+.w4-lede { margin-top: 22px; max-width: 34em; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.5; color: var(--w4-muted); }
+.w4-name {
+  font: 800 clamp(30px, 4vw, 54px)/1.04 var(--font-display, system-ui, sans-serif);
+  letter-spacing: -.025em; margin-top: 12px; overflow-wrap: break-word;
+}
+.w4-text, .w4-note { color: var(--w4-muted); line-height: 1.55; }
+.w4-text { margin-top: 18px; max-width: 30em; }
+.w4-note { margin-top: 18px; font-size: 14px; max-width: 30em; }
+
+.w4-open {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 26px;
+  min-height: 48px; padding: 0 22px; border-radius: 999px;
+  background: var(--w4-accent); color: var(--accent-ink, #140802);
+  font-weight: 600; text-decoration: none; transition: transform .25s var(--w4-ease), filter .25s;
+}
+.w4-open:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.w4-open:focus-visible, .w4 button:focus-visible { outline: 3px solid var(--w4-ink); outline-offset: 3px; }
+.w4-open-ghost { background: transparent; color: var(--w4-ink); box-shadow: inset 0 0 0 1.5px var(--w4-line); }
+
+/* Device frames ------------------------------------------------------------------------ */
+.w4-browser {
+  position: relative; width: 100%; max-width: 1280px;
+  border-radius: 14px; overflow: hidden; background: #000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 40px 90px -30px rgba(0, 0, 0, .85), 0 12px 30px -12px rgba(0, 0, 0, .6);
+}
+.w4-bar {
+  display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px;
+  background: #1f1d1a; border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+.w4-bar i { width: 10px; height: 10px; border-radius: 50%; background: #3b3833; flex: none; }
+.w4-bar span {
+  margin-left: 10px; min-width: 0; flex: 1; max-width: 340px; padding: 3px 10px; border-radius: 6px;
+  background: #2a2723; color: #b9b2a5; font: 500 12px/1.2 var(--font-body, system-ui, sans-serif);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.w4-vid { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 800; background: #111 center / cover no-repeat; object-fit: cover; }
+.w4-phone {
+  position: relative; width: 100%; max-width: 300px; padding: 9px; border-radius: 38px;
+  background: #0b0b0b; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 40px 80px -24px rgba(0, 0, 0, .9);
+}
+.w4-phone .w4-vid { aspect-ratio: 600 / 1298; border-radius: 30px; }
+
+/* 1. Don Morley ------------------------------------------------------------------------ */
+.w4-don { position: relative; margin-top: clamp(48px, 7vw, 96px); }
+.w4-don-stage {
+  max-width: 1440px; margin: 0 auto; padding: 0 var(--w4-gut);
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 12fr); gap: clamp(24px, 3vw, 48px); align-items: center;
+}
+.w4-beats { margin-top: 22px; display: grid; gap: 14px; }
+.w4-beat {
+  position: relative; padding-left: 22px; color: var(--w4-muted); line-height: 1.5; max-width: 28em;
+  transition: color .3s;
+}
+.w4-beat::before {
+  content: ''; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--w4-line); transition: background-color .3s, transform .3s;
+}
+.w4-beat.is-on { color: var(--w4-ink); }
+.w4-beat.is-on::before { background: var(--w4-accent); transform: scale(1.4); }
+.w4-don-shots { position: relative; padding-bottom: 6%; }
+.w4-don-desk { transform-origin: 50% 100%; }
+.w4-don-phone { position: absolute; right: -1%; bottom: 0; width: 22%; max-width: 300px; z-index: 2; }
+
+/* Pinned (set by JS on wide, tall enough screens): the stage sticks while scroll drives it. */
+.w4-don.is-pinned { height: 300vh; }
+.w4-don.is-pinned .w4-don-stage {
+  position: sticky; top: var(--w4-head); height: calc(100vh - var(--w4-head)); min-height: 520px;
+}
+.w4-don.is-pinned .w4-don-shots { perspective: 1600px; }
+.w4-don.is-pinned .w4-don-desk {
+  transform: rotateX(calc(var(--w4-open, 1) * 22deg)) scale(calc(1 - var(--w4-open, 1) * .14));
+  clip-path: inset(0 round 14px);
+}
+.w4-don.is-pinned .w4-don-phone { transform: translateY(calc(var(--w4-rise, 0) * 60%)); opacity: calc(1 - var(--w4-rise, 0)); }
+/* Keep the frame inside the pinned screen height: width limited by height too. */
+.w4-don.is-pinned .w4-don-desk { width: min(100%, 1280px, calc((100vh - var(--w4-head) - 120px) * 1.52)); margin-left: auto; }
+
+/* 2. Painters ------------------------------------------------------------------------- */
+.w4-pt { position: relative; margin-top: clamp(80px, 10vw, 150px); }
+.w4-pt-stage {
+  max-width: 1440px; margin: 0 auto; padding: 0 var(--w4-gut);
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 12fr); gap: clamp(24px, 3vw, 48px); align-items: center;
+}
+.w4-pt-copy { grid-column: 1; grid-row: 1; }
+.w4-pt-deck { grid-column: 2; grid-row: 1; position: relative; }
+.w4-pt-list { margin-top: 20px; display: grid; gap: 2px; }
+.w4-pt-list button {
+  all: unset; box-sizing: border-box; display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 12px; width: 100%;
+  padding: 9px 12px; border-radius: 10px; cursor: pointer; color: var(--w4-muted); line-height: 1.4; font-size: 15px;
+  transition: background-color .3s, color .3s;
+}
+.w4-pt-list b { color: var(--w4-ink); font-weight: 600; }
+.w4-pt-list button:hover { background: rgba(255, 255, 255, .04); }
+.w4-pt-list button[aria-current="true"] { background: var(--w4-surface); color: var(--w4-ink); box-shadow: inset 3px 0 0 var(--w4-accent); }
+.w4-pt-card figcaption {
+  position: absolute; left: 14px; bottom: 14px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(10, 10, 10, .78); color: #f3efe6; font: 600 13px/1.2 var(--font-body, system-ui, sans-serif);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.w4-dots, .w4-hint { display: none; }
+
+/* Stacked (desktop pin): every card sits in the same place; JS sets each one's pose. */
+.w4-pt.is-pinned { height: calc(100vh + 5 * 62vh); }
+.w4-pt.is-pinned .w4-pt-stage { position: sticky; top: var(--w4-head); height: calc(100vh - var(--w4-head)); min-height: 560px; }
+.w4-pt.is-pinned .w4-pt-deck {
+  width: min(100%, 1280px, calc((100vh - var(--w4-head) - 140px) * 1.52)); margin-left: auto;
+  perspective: 1800px;
+}
+.w4-pt.is-pinned .w4-pt-card { position: absolute; top: 0; left: 0; width: 100%; will-change: transform, opacity; transform-origin: 50% 0; }
+.w4-pt.is-pinned .w4-pt-card:first-child { position: relative; }
+
+/* Swipe deck (touch screens, short screens, reduced motion). */
+.w4-pt.is-swipe .w4-pt-stage { display: block; }
+.w4-pt.is-swipe .w4-pt-list { display: none; }
+.w4-pt.is-swipe .w4-pt-deck {
+  display: flex; gap: 14px; margin: 28px calc(var(--w4-gut) * -1) 0; padding: 4px var(--w4-gut) 18px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.w4-pt.is-swipe .w4-pt-deck::-webkit-scrollbar { display: none; }
+.w4-pt.is-swipe .w4-pt-card { flex: 0 0 min(86%, 760px); scroll-snap-align: center; }
+.w4-pt.is-swipe .w4-dots { display: flex; justify-content: center; gap: 10px; margin-top: 4px; }
+.w4-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--w4-line); transition: background-color .3s, transform .3s; }
+.w4-dots span.is-on { background: var(--w4-accent); transform: scale(1.35); }
+.w4-pt.is-swipe .w4-hint { display: block; text-align: center; margin-top: 10px; font-size: 13px; color: var(--w4-muted); }
+
+/* 3. ONEx concepts -------------------------------------------------------------------- */
+.w4-onex { position: relative; margin-top: clamp(80px, 10vw, 150px); padding-bottom: clamp(72px, 10vw, 140px); }
+.w4-onex-head { max-width: var(--max, 1240px); margin: 0 auto; padding: 0 var(--w4-gut); }
+.w4-onex-head .w4-text { max-width: 36em; }
+.w4-onex-sticky { position: relative; }
+.w4-onex-row {
+  display: flex; gap: clamp(16px, 2vw, 28px); padding: 36px var(--w4-gut) 8px;
+}
+.w4-card { flex: 0 0 min(78vw, 980px); max-width: 980px; display: flex; flex-direction: column; }
+.w4-card .w4-browser { max-width: 1280px; }
+.w4-card-body { padding: 18px 4px 0; display: grid; gap: 8px; max-width: 46em; }
+.w4-card-body .w4-tag { font-size: 12px; }
+.w4-card h4 { margin: 0; font: 700 clamp(22px, 2.2vw, 30px)/1.15 var(--font-display, system-ui, sans-serif); letter-spacing: -.015em; }
+.w4-card-body p.w4-card-text { margin: 0; color: var(--w4-muted); line-height: 1.55; }
+.w4-card .w4-open { margin-top: 8px; justify-self: start; min-height: 44px; }
+.w4-onex-foot { display: flex; align-items: center; gap: 18px; max-width: var(--max, 1240px); margin: 18px auto 0; padding: 0 var(--w4-gut); }
+.w4-onex-foot .w4-dots { display: flex; gap: 10px; }
+.w4-onex-foot .w4-count { font: 600 14px/1 var(--font-body, system-ui, sans-serif); color: var(--w4-muted); font-variant-numeric: tabular-nums; }
+.w4-onex-foot .w4-count b { color: var(--w4-ink); }
+
+/* Pinned sideways (mouse/trackpad, tall enough screens): vertical scroll slides the row. */
+.w4-onex.is-pinned .w4-onex-sticky {
+  position: sticky; top: var(--w4-head); height: calc(100vh - var(--w4-head)); min-height: 560px;
+  display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+}
+.w4-onex.is-pinned .w4-onex-row { will-change: transform; }
+.w4-onex.is-pinned .w4-card { flex-basis: min(64vw, calc((100vh - var(--w4-head) - 330px) * 1.52), 1100px); }
+/* Swipe row (touch, short screens, reduced motion). */
+.w4-onex.is-swipe .w4-onex-row {
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch; scroll-padding: 0 var(--w4-gut);
+}
+.w4-onex.is-swipe .w4-onex-row::-webkit-scrollbar { display: none; }
+.w4-onex.is-swipe .w4-card { scroll-snap-align: start; flex-basis: min(86vw, 760px); }
+
+/* Phones and narrow screens ------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .w4-don-stage, .w4-pt-stage { grid-template-columns: minmax(0, 1fr); }
+  .w4-don-shots { margin-top: 32px; }
+  .w4-pt-copy, .w4-pt-deck { grid-column: 1; }
+  .w4-pt-deck { grid-row: auto; }
+  .w4-don.is-pinned { height: 260vh; }
+  .w4-don.is-pinned .w4-don-stage { align-content: center; gap: 0; }
+  .w4-don.is-pinned .w4-don-copy .w4-text, .w4-don.is-pinned .w4-note { display: none; }
+  .w4-don.is-pinned .w4-beats { display: block; position: relative; min-height: 4.6em; }
+  .w4-don.is-pinned .w4-beat { position: absolute; inset: 0 0 auto 0; opacity: 0; transition: opacity .35s, color .3s; }
+  .w4-don.is-pinned .w4-beat.is-on { opacity: 1; }
+  .w4-don.is-pinned .w4-don-desk { width: 100%; }
+  .w4-don-phone { width: 34%; right: 2%; }
+  .w4-don.is-pinned .w4-open { margin-top: 14px; }
+  .w4-don.is-pinned .w4-name { font-size: clamp(26px, 7vw, 40px); }
+}
+@media (max-width: 520px) {
+  .w4-pt-list button { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .w4-bar span { max-width: 60%; }
+  .w4-card-body { padding-top: 14px; }
+  .w4-open { padding: 0 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w4 * { transition: none !important; }
+}
+
+/* Painters pin, short screens: only the template in front shows its line, so the column
+   (copy + 5 names + button) fits under the header; the deck keeps a clear gap and never
+   draws over the column. */
+.w4-pt.is-pinned .w4-pt-list { margin-top: 14px; }
+.w4-pt.is-pinned .w4-pt-list button { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 7px 12px; }
+.w4-pt.is-pinned .w4-pt-list button:not([aria-current="true"]) span { display: none; }
+.w4-pt.is-pinned .w4-pt-list span { font-size: 14px; }
+.w4-pt.is-pinned .w4-pt-stage { column-gap: clamp(40px, 4vw, 72px); }
+.w4-pt.is-pinned .w4-pt-deck { clip-path: inset(-60% -40% -20% 0); }
+@media (max-height: 760px) {
+  .w4-pt.is-pinned .w4-pt-copy .w4-text { font-size: 15px; line-height: 1.45; }
+  .w4-pt.is-pinned .w4-pt-copy .w4-name { font-size: clamp(28px, 3vw, 40px); }
+}
