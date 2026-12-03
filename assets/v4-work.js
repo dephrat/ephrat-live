@@ -228,11 +228,14 @@
           const pos = i - shown;
           const [x, y, s, o] = pose(pos);
           c.style.transform = `translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0) scale(${s.toFixed(4)})`;
-          c.style.opacity = o.toFixed(3);
-          // The card leaving stays on top and fades; the ones waiting are solid and darker
-          // the further back they sit, so a handover never shows one card through another.
-          c.style.zIndex = String(pos < 0 ? 30 : 20 - Math.round(pos * 4));
-          c.style.filter = pos > 0.01 ? `brightness(${(1 - 0.22 * Math.min(pos, 3)).toFixed(3)})` : '';
+          // The card leaving drops UNDER every other card and is gone by pos -0.25; the
+          // incoming card is solid on top. So wherever scrolling stops, no page is ever
+          // seen through another: only solid edges of the card behind peek out.
+          // The last card in the stack only starts fading in once the leaving one is gone.
+          c.style.opacity = (pos < 0 ? clamp(1 + pos * 4) : pos > 2 ? clamp((2.75 - pos) / 0.75) : o).toFixed(3);
+          c.style.zIndex = String(pos < 0 ? 5 : 20 - Math.round(pos * 4));
+          const back = Math.min(Math.abs(pos), 3);
+          c.style.filter = back > 0.01 ? `brightness(${(1 - 0.22 * back).toFixed(3)})` : '';
           c.style.pointerEvents = Math.abs(pos) < 0.5 ? 'auto' : 'none';
           if (Math.abs(pos) < 0.5) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true');
         });
