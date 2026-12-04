@@ -8,6 +8,7 @@
   window.addEventListener('error', () => root.classList.add('reduced'));
 
   const calm = root.classList.contains('reduced');
+  const V4 = window.V4 = window.V4 || { hero: 0 };
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -104,6 +105,7 @@
       const p = pinProgress(track, hero);
       const k = 1 - Math.exp(-dt * 18);
       shown += (p - shown) * k;
+      V4.hero = shown;
       mx += (tx - mx) * k; my += (ty - my) * k;
       panTarget *= Math.pow(0.25, dt);           // a dragged wall drifts back to centre
       pan += (panTarget - pan) * k;
@@ -129,6 +131,11 @@
       copy.style.visibility = out > 0.98 ? 'hidden' : 'visible';
       scrim.style.opacity = (1 - smooth(0.2, 0.6, shown)).toFixed(3);
       endCap.style.opacity = smooth(0.82, 0.97, shown).toFixed(3);
+      if (shown > 0.6) {
+        const h = hero.offsetHeight, under = h / 2 + (main.offsetHeight * endScale()) / 2 + 14;
+        endCap.style.bottom = 'auto';
+        endCap.style.top = Math.min(under, h - endCap.offsetHeight - 16).toFixed(1) + 'px';
+      }
       if (cue) cue.style.opacity = (1 - smooth(0, 0.06, shown)).toFixed(3);
       if (running) requestAnimationFrame(frame);
     };
@@ -205,8 +212,76 @@
     update();
   }
 
-  // ---- Offer cards rise in, tied to where they sit on screen (both ways).
-  const rise = [...document.querySelectorAll('.s-do-item')];
+  // ---- Offer statement lens: words near the mouse lift and grow.
+  if (say && text) {
+    const words = [...text.querySelectorAll('.w')];
+    let raf = 0, px = -1e4, py = -1e4;
+    const lens = () => {
+      raf = 0;
+      words.forEach((w) => {
+        const b = w.getBoundingClientRect();
+        const d = Math.hypot(b.left + b.width / 2 - px, b.top + b.height / 2 - py);
+        const f = Math.max(0, 1 - d / 220);
+        const e = f * f * (3 - 2 * f);
+        w.style.setProperty('--lens', e.toFixed(3));
+      });
+    };
+    say.addEventListener('pointermove', (ev) => {
+      if (ev.pointerType !== 'mouse') return;
+      px = ev.clientX; py = ev.clientY;
+      if (!raf) raf = requestAnimationFrame(lens);
+    });
+    say.addEventListener('pointerleave', () => { px = py = -1e4; if (!raf) raf = requestAnimationFrame(lens); });
+  }
+
+  // ---- Offer cards: a pinned 3D fly-through. Scroll moves the camera down a
+  // tunnel; each card holds at the front for a moment, then flies past.
+  const flyTrack = document.querySelector('.s-fly-track');
+  const fly = document.querySelector('.s-fly');
+  const cards = [...document.querySelectorAll('.s-do-item')];
+  const rings = [...document.querySelectorAll('.s-ring')];
+  if (flyTrack && fly && cards.length) {
+    flyTrack.classList.add('is-on');
+    const n = cards.length;
+    const narrow = window.matchMedia('(max-width: 760px)');
+    let drawn = -1;
+    const flyFrame = () => {
+      const p = pinProgress(flyTrack, fly);
+      if (Math.abs(p - drawn) < 1e-4) return;
+      drawn = p;
+      const D = narrow.matches ? 520 : 760;
+      const x = lerp(-0.9, n - 0.05, p);
+      const cam = Math.floor(x) + smooth(0.3, 1, x - Math.floor(x));
+      cards.forEach((c, i) => {
+        const z = (cam - i) * D;
+        const side = (i % 2 ? 1 : -1) * (narrow.matches ? 3 : 16);
+        const far = clamp(-z / (2 * D));
+        const o = smooth(-2.4 * D, -0.7 * D, z) * (1 - smooth(30, 150, z));
+        c.style.transform = `translate(-50%, -50%) translate3d(${(side * far).toFixed(2)}vw, ${(far * 6).toFixed(2)}vh, ${z.toFixed(1)}px) rotateY(${(-side * far * 1.4).toFixed(2)}deg)`;
+        c.style.opacity = o.toFixed(3);
+        c.style.visibility = o < 0.01 ? 'hidden' : 'visible';
+        c.style.setProperty('--front', (1 - smooth(0, 0.6 * D, Math.abs(z))).toFixed(3));
+      });
+      rings.forEach((r, i) => {
+        const gap = D * 0.5, span = gap * rings.length;
+        let z = (((cam * D + i * gap) % span) + span) % span - span + gap * 0.6;
+        const o = smooth(-span + gap, -span * 0.4, z) * (1 - smooth(-gap * 0.4, gap * 0.5, z));
+        r.style.transform = `translate(-50%, -50%) translateZ(${z.toFixed(1)}px)`;
+        r.style.opacity = (o * 0.9).toFixed(3);
+      });
+    };
+    let flyOn = false;
+    const flyLoop = () => { flyFrame(); if (flyOn) requestAnimationFrame(flyLoop); };
+    new IntersectionObserver(([e]) => {
+      const was = flyOn; flyOn = e.isIntersecting;
+      if (flyOn && !was) requestAnimationFrame(flyLoop);
+    }).observe(flyTrack);
+    window.addEventListener('resize', () => { drawn = -1; flyFrame(); });
+    flyFrame();
+  }
+
+  // ---- (No-fly fallback) offer cards rise in, tied to where they sit on screen (both ways).
+  const rise = flyTrack ? [] : [...document.querySelectorAll('.s-do-item')];
   rise.forEach((el) => el.classList.add('s-rise'));
   const riseUpdate = () => {
     const h = window.innerHeight;
@@ -218,4 +293,107 @@
   window.addEventListener('scroll', riseUpdate, { passive: true });
   window.addEventListener('resize', riseUpdate);
   riseUpdate();
+})();
+
+// Colour switcher: swaps the palette by setting data-palette on <html>.
+// The head script applies a saved choice before first paint; storage may be blocked.
+(() => {
+  const root = document.documentElement;
+  const btn = document.querySelector('.s-pal-btn');
+  const menu = document.getElementById('pal');
+  if (!btn || !menu) return;
+  const tones = { ember: '#0f0e0c', paper: '#f6f2ea', moss: '#0c120f', harbour: '#0b0f18' };
+  const meta = document.querySelector('meta[name=theme-color]');
+  const radios = [...menu.querySelectorAll('input')];
+  const now = root.getAttribute('data-palette') || 'ember';
+  radios.forEach((r) => { r.checked = r.value === now; });
+
+  const calm = root.classList.contains('reduced');
+  const cur = () => root.getAttribute('data-palette') || 'ember';
+  const set = (k) => {
+    if (k === 'ember') root.removeAttribute('data-palette'); else root.setAttribute('data-palette', k);
+    if (meta) meta.setAttribute('content', tones[k]);
+  };
+  // An ink blot: a wobbly circle as a clip-path polygon (same point count every frame, so it tweens).
+  const blot = (cx, cy, r, seed) => {
+    const pts = [];
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      const w = 1 + 0.11 * Math.sin(a * 5 + seed) + 0.06 * Math.sin(a * 9 - seed * 1.7) + 0.035 * Math.sin(a * 17 + seed * 2.9);
+      pts.push(`${(cx + Math.cos(a) * r * w).toFixed(1)}px ${(cy + Math.sin(a) * r * w).toFixed(1)}px`);
+    }
+    return `polygon(${pts.join(',')})`;
+  };
+  const flood = (cx, cy) => {
+    const far = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) * 1.3;
+    const frames = [];
+    for (let i = 0; i <= 14; i++) {
+      const t = i / 14, e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      frames.push({ clipPath: blot(cx, cy, Math.max(1, far * e), t * 5), offset: t });
+    }
+    return frames;
+  };
+  let vt = null, pending = null;
+  const apply = (k) => {
+    // Starting a transition while one runs crashes Chrome, so a pick made during the
+    // flood waits and is applied instantly when it ends.
+    if (vt) { pending = k; try { localStorage.setItem('ephrat-palette', k); } catch (e) {} return; }
+    const from = cur();
+    if (k === from) return;
+    try { localStorage.setItem('ephrat-palette', k); } catch (e) {}
+    const b = btn.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    const tell = () => document.dispatchEvent(new CustomEvent('ephrat:palette', { detail: { palette: k, from, x, y } }));
+    if (calm) { set(k); tell(); return; }
+    if (document.startViewTransition) {
+      vt = document.startViewTransition(() => { set(k); tell(); });
+      vt.ready.then(() => {
+        const o = { duration: 950, easing: 'linear', fill: 'both' };
+        root.animate(flood(x, y), { ...o, pseudoElement: '::view-transition-new(root)' });
+        root.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.93)', opacity: 0.35 }],
+          { ...o, easing: 'cubic-bezier(.7,0,.2,1)', pseudoElement: '::view-transition-old(root)' });
+      }).catch(() => {});
+      vt.finished.finally(() => {
+        vt = null;
+        const p = pending; pending = null;
+        if (p && p !== cur()) {
+          const was = cur();
+          set(p);
+          document.dispatchEvent(new CustomEvent('ephrat:palette', { detail: { palette: p, from: was, x, y } }));
+        }
+      });
+      return;
+    }
+    // No View Transitions: an overlay in the new background floods out, then the page swaps under it.
+    const ink = document.createElement('div');
+    ink.className = 's-ink';
+    ink.style.background = tones[k];
+    document.body.appendChild(ink);
+    const a = ink.animate(flood(x, y), { duration: 700, easing: 'linear', fill: 'both' });
+    a.finished.then(() => {
+      set(k); tell();
+      return ink.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'both' }).finished;
+    }).catch(() => set(k)).finally(() => ink.remove());
+  };
+  const open = (yes) => {
+    menu.hidden = !yes;
+    btn.setAttribute('aria-expanded', String(yes));
+    if (yes) (radios.find((r) => r.checked) || radios[0]).focus();
+  };
+  btn.addEventListener('click', () => open(menu.hidden));
+  radios.forEach((r) => r.addEventListener('change', () => apply(r.value)));
+  menu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); open(false); btn.focus(); }
+  });
+  document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.s-pal')) open(false); });
+  document.addEventListener('focusin', (e) => { if (!menu.hidden && !e.target.closest('.s-pal')) open(false); });
+  // Safari's Tab skips links, so focus can land on the body with no focusin.
+  // A press inside the menu can also blur with no target in Safari, so skip those.
+  const box = btn.closest('.s-pal');
+  let pressed = false;
+  box.addEventListener('pointerdown', () => { pressed = true; });
+  document.addEventListener('pointerup', () => setTimeout(() => { pressed = false; }, 0));
+  box.addEventListener('focusout', (e) => {
+    if (menu.hidden || pressed || (e.relatedTarget && box.contains(e.relatedTarget))) return;
+    setTimeout(() => { if (!menu.hidden && !pressed && !box.contains(document.activeElement)) open(false); }, 0);
+  });
 })();

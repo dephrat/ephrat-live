@@ -17,6 +17,20 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
   color-scheme: dark;
 }
+/* Colour presets: the switcher sets data-palette on <html>. Ember (no attribute) is the default. */
+:root[data-palette="paper"] {
+  --bg: #f6f2ea; --surface: #ebe5d9; --surface-2: #e0d8c8; --ink: #1a1714; --muted: #5c554a;
+  --accent: #a2300a; --accent-ink: #ffffff; --line: rgba(26, 23, 20, .16); color-scheme: light;
+}
+:root[data-palette="moss"] {
+  --bg: #0c120f; --surface: #141c18; --surface-2: #1d2722; --ink: #edf2ec; --muted: #97a59c;
+  --accent: #6fd892; --accent-ink: #04140a; --line: rgba(237, 242, 236, .14);
+}
+:root[data-palette="harbour"] {
+  --bg: #0b0f18; --surface: #131a27; --surface-2: #1c2434; --ink: #edf1f8; --muted: #99a3b7;
+  --accent: #7fb0ff; --accent-ink: #04101f; --line: rgba(237, 241, 248, .14);
+}
+
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
@@ -58,25 +72,58 @@ p { margin: 0; }
   font: 600 16px/1 var(--font-body); text-decoration: none; white-space: nowrap;
   transition: transform .25s var(--ease), background-color .25s;
 }
-.s-btn:hover { background: #ff7440; transform: translateY(-2px); }
-.s-btn-ghost { background: rgba(15, 14, 12, .55); color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(243, 239, 230, .5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-.s-btn-ghost:hover { background: rgba(243, 239, 230, .12); }
+.s-btn:hover { background: #ff7440; background: color-mix(in srgb, var(--accent) 82%, var(--ink)); transform: translateY(-2px); }
+.s-btn-ghost { background: rgba(15, 14, 12, .55); background: color-mix(in srgb, var(--bg) 55%, transparent); color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(243, 239, 230, .5); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 50%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.s-btn-ghost:hover { background: rgba(243, 239, 230, .12); background: color-mix(in srgb, var(--ink) 12%, transparent); }
 .s-btn-sm { min-height: 40px; padding: 0 16px; font-size: 15px; }
 .s-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
 /* Header */
 .s-head {
   position: fixed; inset: 0 0 auto; z-index: 50; height: var(--head-h);
-  background: linear-gradient(rgba(15, 14, 12, .85), rgba(15, 14, 12, 0));
+  background: linear-gradient(rgba(15, 14, 12, .85), rgba(15, 14, 12, 0)); background: linear-gradient(color-mix(in srgb, var(--bg) 85%, transparent), color-mix(in srgb, var(--bg) 0%, transparent));
   transition: background-color .3s;
 }
-.s-head.is-solid { background: rgba(15, 14, 12, .9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 1px 0 var(--line); }
+.s-head.is-solid { background: rgba(15, 14, 12, .9); background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 1px 0 var(--line); }
 .s-head-in { height: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .s-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 700 18px/1 var(--font-display); letter-spacing: -.01em; }
 .s-brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 800; letter-spacing: 0; }
 .s-nav { display: flex; align-items: center; gap: 22px; }
 .s-nav > a:not(.s-btn) { text-decoration: none; font-weight: 500; font-size: 15px; color: var(--ink); opacity: .85; padding: 10px 0; }
 .s-nav > a:not(.s-btn):hover { opacity: 1; color: var(--accent); }
+/* Colour switcher: a round button at the end of the header; the menu drops below it. */
+.s-head-in { gap: 12px; }
+.s-nav { margin-left: auto; }
+.s-pal { position: relative; flex: none; }
+.s-pal-btn {
+  display: grid; place-items: center; width: 44px; height: 44px; margin-right: -6px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+}
+.s-pal-btn span {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: conic-gradient(#ff5a1f 0 25%, #f6f2ea 0 50%, #6fd892 0 75%, #7fb0ff 0);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--line);
+  transition: transform .2s var(--ease);
+}
+.s-pal-btn:hover span, .s-pal-btn[aria-expanded="true"] span { transform: rotate(90deg) scale(1.08); }
+.s-pal-menu {
+  position: absolute; right: -6px; top: calc(100% + 8px); margin: 0; min-width: 180px;
+  padding: 8px; border: 0; border-radius: 14px;
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 20px 40px -12px rgba(0, 0, 0, .5);
+}
+.s-pal-menu[hidden] { display: none; }
+.s-pal-menu legend { float: left; width: 100%; padding: 6px 10px 8px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.s-pal-menu label {
+  clear: both; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px;
+  border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 500;
+}
+.s-pal-menu label:hover { background: var(--surface-2); }
+.s-pal-menu input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.s-pal-menu i { width: 22px; height: 22px; border-radius: 50%; flex: none; background: linear-gradient(135deg, var(--b) 0 50%, var(--a) 50%); box-shadow: 0 0 0 1px var(--line); }
+.s-pal-menu label:has(input:checked) { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+.s-pal-menu label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: -3px; }
+
 @media (max-width: 560px) {
   .s-hide-xs { display: none; }
   .s-nav { gap: 16px; }
@@ -92,7 +139,7 @@ p { margin: 0; }
   position: relative; min-height: 100vh; min-height: 100svh;
   display: flex; align-items: center;
   overflow: clip; isolation: isolate;
-  background: radial-gradient(120% 90% at 70% 40%, #2a1a10 0%, var(--bg) 60%);
+  background: radial-gradient(120% 90% at 70% 40%, #2a1a10 0%, var(--bg) 60%); background: radial-gradient(120% 90% at 70% 40%, color-mix(in srgb, var(--accent) 12%, var(--bg)) 0%, var(--bg) 60%);
 }
 html.js:not(.reduced) .s-hero-track { height: 300vh; }
 html.js:not(.reduced) .s-hero { position: sticky; top: 0; height: 100vh; height: 100svh; }
@@ -113,7 +160,7 @@ html.js:not(.reduced) .s-hero { position: sticky; top: 0; height: 100vh; height:
   margin: 0; width: var(--tw); aspect-ratio: 16 / 10;
   border-radius: calc(var(--tw) * .025); overflow: hidden;
   background: var(--surface);
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(243, 239, 230, .08);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(243, 239, 230, .08); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
   opacity: .55;
 }
 .s-tile-main { opacity: .9; }
@@ -123,7 +170,18 @@ html.js:not(.reduced) .s-hero { position: sticky; top: 0; height: 100vh; height:
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
     linear-gradient(90deg, rgba(15, 14, 12, .94) 0%, rgba(15, 14, 12, .78) 38%, rgba(15, 14, 12, .1) 75%),
-    linear-gradient(0deg, rgba(15, 14, 12, .85), rgba(15, 14, 12, 0) 35%);
+    linear-gradient(0deg, rgba(15, 14, 12, .85), rgba(15, 14, 12, 0) 35%); background:
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 38%, color-mix(in srgb, var(--bg) 10%, transparent) 75%),
+    linear-gradient(0deg, color-mix(in srgb, var(--bg) 85%, transparent), color-mix(in srgb, var(--bg) 0%, transparent) 35%);
+}
+/* Paper is light text-on-dark reversed: the dark tiles sit under dark text, so
+   keep the text column near-solid paper on desktop (the phone scrim is below). */
+@media (min-width: 761px) {
+  :root[data-palette="paper"] .s-scrim {
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--bg) 98%, transparent) 0%, color-mix(in srgb, var(--bg) 96%, transparent) 64%, color-mix(in srgb, var(--bg) 60%, transparent) 79%, color-mix(in srgb, var(--bg) 0%, transparent) 92%),
+      linear-gradient(0deg, color-mix(in srgb, var(--bg) 85%, transparent), color-mix(in srgb, var(--bg) 0%, transparent) 35%);
+  }
 }
 .s-hero-copy {
   width: 100%; max-width: var(--max); margin: 0 auto;
@@ -138,7 +196,7 @@ html.js:not(.reduced) .s-hero-end {
 }
 .s-hero-end span {
   display: inline-block; max-width: 100%; padding: 8px 14px; border-radius: 999px;
-  background: rgba(15, 14, 12, .85); color: var(--ink);
+  background: rgba(15, 14, 12, .85); background: color-mix(in srgb, var(--bg) 85%, transparent); color: var(--ink);
   font: 500 14px/1.3 var(--font-body); box-shadow: inset 0 0 0 1px var(--line);
 }
 html.js:not(.reduced) .s-cue {
@@ -153,7 +211,7 @@ html.js:not(.reduced) .s-cue {
 @media (max-width: 760px) {
   .s-plane { --tw: clamp(200px, 56vw, 340px); transform: translate(-50%, -50%) translate3d(6%, -18%, 0) rotateX(48deg) rotateZ(-24deg) scale(1.05); }
   .s-hero { align-items: flex-end; }
-  .s-scrim { background: linear-gradient(0deg, rgba(15, 14, 12, .97) 0%, rgba(15, 14, 12, .88) 62%, rgba(15, 14, 12, .25) 88%); }
+  .s-scrim { background: linear-gradient(0deg, rgba(15, 14, 12, .97) 0%, rgba(15, 14, 12, .88) 62%, rgba(15, 14, 12, .25) 88%); background: linear-gradient(0deg, color-mix(in srgb, var(--bg) 97%, transparent) 0%, color-mix(in srgb, var(--bg) 88%, transparent) 62%, color-mix(in srgb, var(--bg) 25%, transparent) 88%); }
   .s-hero-copy { padding-bottom: 40px; }
   html.js:not(.reduced) .s-hero-copy { padding-bottom: 72px; }
   .s-actions .s-btn { flex: 1 1 0; }
@@ -172,7 +230,7 @@ html.js:not(.reduced) .s-cue {
 .s-say-text { font-size: clamp(30px, 4.6vw, 64px); font-weight: 700; letter-spacing: -.025em; line-height: 1.12; max-width: 19em; }
 html.js:not(.reduced) .s-say-track { height: 240vh; }
 html.js:not(.reduced) .s-say { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; padding: var(--head-h) 0 0; }
-.s-say-text .w { color: rgba(243, 239, 230, .2); transition: color .12s linear; }
+.s-say-text .w { color: rgba(243, 239, 230, .2); color: color-mix(in srgb, var(--ink) 20%, transparent); transition: color .12s linear; }
 .s-say-text .w.on { color: var(--ink); }
 .s-say-text .w.hot { color: var(--accent); }
 
@@ -205,7 +263,7 @@ html:not(.js) .s-row, html.reduced .s-row { overflow-x: auto; }
 /* ---------- Contact ---------- */
 .s-contact {
   padding: clamp(96px, 13vw, 180px) 0;
-  background: radial-gradient(90% 80% at 15% 0%, #3a1c0c 0%, var(--bg) 70%);
+  background: radial-gradient(90% 80% at 15% 0%, #3a1c0c 0%, var(--bg) 70%); background: radial-gradient(90% 80% at 15% 0%, color-mix(in srgb, var(--accent) 18%, var(--bg)) 0%, var(--bg) 70%);
   border-top: 1px solid var(--line);
 }
 .s-contact .s-h2 { max-width: 13em; }
@@ -238,3 +296,64 @@ html:not(.js) .s-row, html.reduced .s-row { overflow-x: auto; }
 /* Fade-up on scroll (tied to scroll position both ways, see v4-site.js) */
 html.js:not(.reduced) .s-rise { opacity: var(--r, 0); transform: translateY(calc((1 - var(--r, 0)) * 40px)); }
 .s-nw { white-space: nowrap; }
+
+/* Palette switch: an ink flood spreads from the switcher (v4-site.js drives the clip-path). */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(root) { animation-duration: .95s; }
+::view-transition { background: #000; }
+::view-transition-old(root) { transform-origin: 50% 50%; }
+.s-ink { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+
+/* ---------- Bold pass (Dec 4) ---------- */
+.s-h1-acc { color: var(--accent); }
+
+/* Hero: v4-fx.js draws the headline as particles on a canvas; the real h1 stays in the page for
+   readers and search, and only goes see-through once the canvas has drawn its first frame. */
+.s-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.s-gl-hero { z-index: 0; }
+.s-hero-copy { position: relative; z-index: 1; }
+html.gl-hero .s-h1, html.gl-hero .s-h1-acc { color: transparent; }
+
+/* Offer statement: words lift toward the mouse (--lens from v4-site.js); on phones each word pops up as it lights. */
+html.js:not(.reduced) .s-say-text .w {
+  display: inline-block;
+  transform: translateY(calc(var(--lens, 0) * -.16em)) scale(calc(1 + var(--lens, 0) * .12));
+  transition: color .12s linear, transform .35s var(--ease);
+}
+html.js:not(.reduced) .s-say-text .w:not(.on):not(.hot) { transform: translateY(.22em) scale(.96); }
+
+/* Offer cards: still a plain grid without motion; with motion a pinned 3D fly-through. */
+.s-fly { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+.s-tunnel { display: none; }
+html.js:not(.reduced) .s-fly-track.is-on { height: 340vh; }
+html.js:not(.reduced) .s-fly-track.is-on .s-fly {
+  position: sticky; top: 0; height: 100vh; height: 100svh; max-width: none; padding: 0;
+  overflow: hidden; perspective: 900px; perspective-origin: 50% 45%;
+}
+html.js:not(.reduced) .s-fly-track.is-on .s-tunnel { display: block; position: absolute; inset: 0; transform-style: preserve-3d; }
+.s-ring {
+  position: absolute; left: 50%; top: 50%; width: min(1100px, 92vw); height: min(640px, 70vh);
+  border-radius: 36px; box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 40px -10px var(--accent); opacity: 0;
+}
+html.js:not(.reduced) .s-fly-track.is-on .s-do { display: block; position: absolute; inset: 0; transform-style: preserve-3d; }
+html.js:not(.reduced) .s-fly-track.is-on .s-do-item {
+  position: absolute; left: 50%; top: 50%; width: min(560px, 76vw);
+  padding: clamp(28px, 4vw, 48px); border-radius: 28px; opacity: 0;
+  box-shadow: inset 0 0 0 1px var(--line), 0 40px 80px -30px rgba(0, 0, 0, .6);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) calc(var(--front, 0) * 70%), var(--line)), 0 40px 80px -30px rgba(0, 0, 0, .6);
+  will-change: transform, opacity;
+}
+html.js:not(.reduced) .s-fly-track.is-on .s-do-n { font-size: clamp(56px, 9vw, 120px); line-height: .9; margin-bottom: 18px; letter-spacing: -.04em; }
+html.js:not(.reduced) .s-fly-track.is-on .s-do-item h3 { font-size: clamp(30px, 3.6vw, 44px); }
+html.js:not(.reduced) .s-fly-track.is-on .s-do-item p { font-size: clamp(16px, 1.5vw, 19px); }
+
+/* Contact: v4-fx.js draws the three ways as molten blobs that split apart as you arrive.
+   Without WebGL the cards keep their normal backgrounds. */
+.s-contact { position: relative; isolation: isolate; }
+.s-contact > .s-wrap { position: relative; z-index: 1; }
+.s-gl-ways { z-index: 0; }
+html.gl-ways .s-way { background: transparent !important; box-shadow: none !important; transition: none; }
+html.gl-ways .s-way:first-child { color: var(--accent-ink); }
+html.gl-ways .s-way:not(:first-child) { color: var(--bg); }
+html.gl-ways .s-way > * { opacity: var(--q, 1); }
+html.gl-ways .s-way:hover { transform: none; }

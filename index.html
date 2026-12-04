@@ -17,6 +17,11 @@
   (function (d) {
     var c = d.documentElement.classList;
     c.add('js');
+    // Colour preset chosen earlier (set before the CSS loads, so no flash). Storage may be blocked.
+    try {
+      var k = localStorage.getItem('ephrat-palette'), t = { paper: '#f6f2ea', moss: '#0c120f', harbour: '#0b0f18' };
+      if (t[k]) { d.documentElement.setAttribute('data-palette', k); d.querySelector('meta[name=theme-color]').setAttribute('content', t[k]); }
+    } catch (e) {}
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) c.add('reduced');
   })(document);
 </script>
@@ -42,6 +47,16 @@
       <a href="#contact">Contact</a>
       <a class="s-btn s-btn-sm" href="tel:+12899294702" data-track="call">Call<span class="s-hide-xs">&nbsp;(289) 929-4702</span></a>
     </nav>
+    <div class="s-pal">
+      <button class="s-pal-btn" type="button" aria-expanded="false" aria-controls="pal" aria-label="Site colours"><span aria-hidden="true"></span></button>
+      <fieldset class="s-pal-menu" id="pal" hidden>
+        <legend>Site colours</legend>
+        <label><input type="radio" name="pal" value="ember" checked><i style="--a:#ff5a1f;--b:#0f0e0c"></i>Ember</label>
+        <label><input type="radio" name="pal" value="paper"><i style="--a:#a2300a;--b:#f6f2ea"></i>Paper</label>
+        <label><input type="radio" name="pal" value="moss"><i style="--a:#6fd892;--b:#0c120f"></i>Moss</label>
+        <label><input type="radio" name="pal" value="harbour"><i style="--a:#7fb0ff;--b:#0b0f18"></i>Harbour</label>
+      </fieldset>
+    </div>
   </div>
 </header>
 
@@ -72,7 +87,7 @@
 
       <div class="s-hero-copy">
         <p class="s-eyebrow">Daniel Ephrat · Niagara region, Ontario</p>
-        <h1 id="hero-title" class="s-h1">Websites for local businesses in&nbsp;Niagara.</h1>
+        <h1 id="hero-title" class="s-h1">Websites for local businesses in&nbsp;<span class="s-h1-acc">Niagara.</span></h1>
         <p class="s-lead">I design and build websites that look like the business they are for, work on a phone, and make it easy to call you.</p>
         <div class="s-actions">
           <a class="s-btn" href="#work" data-track="see-work">See the work</a>
@@ -97,7 +112,9 @@
       </div>
     </div>
 
-    <div class="s-wrap">
+    <div class="s-fly-track">
+     <div class="s-fly">
+      <div class="s-tunnel" aria-hidden="true"><i class="s-ring"></i><i class="s-ring"></i><i class="s-ring"></i><i class="s-ring"></i><i class="s-ring"></i><i class="s-ring"></i><i class="s-ring"></i><i class="s-ring"></i></div>
       <ol class="s-do">
         <li class="s-do-item">
           <span class="s-do-n" aria-hidden="true">01</span>
@@ -115,6 +132,7 @@
           <p>Scroll effects, colour pickers and parts you can drag with a thumb, like the sites below.</p>
         </li>
       </ol>
+     </div>
     </div>
 
     <div class="s-strip" aria-label="Kinds of business in the work below">
@@ -133,7 +151,7 @@
     <p class="w4-lede">Each one below is a real site you can visit. The clips are recorded from the live pages.</p>
   </header>
 
-  <!-- 1. Don Morley: pinned. Scrolling opens the frame flat, then steps through what the site does. -->
+  <!-- 1. Don Morley: pinned. Scroll flies the frame in from deep space, moves the camera over the live clip, then builds a wall of the ten looks. -->
   <div class="w4-don" data-w4-pin="don">
     <div class="w4-don-stage">
       <div class="w4-don-copy">
@@ -148,10 +166,24 @@
         <a class="w4-open" href="https://don.ephrat.ai/" target="_blank" rel="noopener" data-track="open-don">Open don.ephrat.ai <span aria-hidden="true">↗</span></a>
       </div>
       <div class="w4-don-shots">
-        <figure class="w4-browser w4-don-desk">
-          <div class="w4-bar" aria-hidden="true"><i></i><i></i><i></i><span>don.ephrat.ai</span></div>
-          <video class="w4-vid" muted loop playsinline preload="none" width="1280" height="800" poster="assets/v4-work-don.webp" data-webm="assets/v4-work-don.webm" data-mp4="assets/v4-work-don.mp4" aria-label="Recording of the Don Morley site on a computer: a torch moves over the engine, then Hold to start revs it"></video>
-        </figure>
+        <div class="w4-don-rig">
+          <figure class="w4-browser w4-don-desk">
+            <div class="w4-bar" aria-hidden="true"><i></i><i></i><i></i><span>don.ephrat.ai</span></div>
+            <div class="w4-view"><video class="w4-vid" muted loop playsinline preload="none" width="1280" height="800" poster="assets/v4-work-don.webp" data-webm="assets/v4-work-don.webm" data-mp4="assets/v4-work-don.mp4" aria-label="Recording of the Don Morley site on a computer: a torch moves over the engine, then Hold to start revs it"></video></div>
+          </figure>
+          <ul class="w4-looks" aria-label="The ten looks on don.ephrat.ai">
+            <li style="--i:0"><img src="assets/v4-work-don-look-1.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span>Ignition</span></li>
+            <li style="--i:1"><img src="assets/v4-work-don-look-2.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span>Blueprint</span></li>
+            <li style="--i:2"><img src="assets/v4-work-don-look-3.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span>Build Journal</span></li>
+            <li style="--i:3"><img src="assets/v4-work-don-look-4.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span>Dyno Run</span></li>
+            <li style="--i:4"><img src="assets/v4-work-don-look-5.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span>Cinema</span></li>
+            <li style="--i:5"><img src="assets/v4-work-don-look-6.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span>Race Poster</span></li>
+            <li style="--i:6"><img src="assets/v4-work-don-look-7.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span>Night Ride</span></li>
+            <li style="--i:7"><img src="assets/v4-work-don-look-8.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span>Studio White</span></li>
+            <li style="--i:8"><img src="assets/v4-work-don-look-9.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span>Thermal</span></li>
+            <li style="--i:9"><img src="assets/v4-work-don-look-10.webp" width="640" height="400" alt="" loading="lazy" decoding="async"><span>Neon Garage</span></li>
+          </ul>
+        </div>
         <figure class="w4-phone w4-don-phone">
           <video class="w4-vid" muted loop playsinline preload="none" width="600" height="1298" poster="assets/v4-work-don-phone.webp" data-webm="assets/v4-work-don-phone.webm" data-mp4="assets/v4-work-don-phone.mp4" aria-label="Recording of the Don Morley site on a phone"></video>
         </figure>
@@ -230,5 +262,6 @@
 
 <script src="assets/v4-site.js" defer></script>
 <script src="assets/v4-work.js" defer></script>
+<script src="assets/v4-fx.js" defer></script>
 </body>
 </html>
